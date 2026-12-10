@@ -13,13 +13,16 @@ if [[ $REPLY =~ ^([yY][eE][sS]|[yY])$ ]]
 				echo "installing oh-my-zsh"
 				sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 		fi
-  		read -p "reverence cloud User Settings? "
+  		read -p "Reference cloud User Settings? "
 		if [[ $REPLY =~ ^([yY][eE][sS]|[yY])$ ]]
 			then
 				echo "creating gitconfig softlink"
 				ln -s ~/Documents/Settings/User/.gitconfig ~/.gitconfig
 				echo "creating gitingore softlink"
 				ln -s ~/Documents/Settings/User/.gitignore ~/.gitignore
+				echo "creating 1Password SSH agent.toml softlink"
+				mkdir -p ~/.config/1Password/ssh
+				ln -s ~/Documents/Settings/User/agent.toml ~/.config/1Password/ssh/agent.toml
 				echo "set zsh home"
 				echo "export ZDOTDIR=~/Documents/Settings/User/" >> ~/.zshenv
 		fi
@@ -84,10 +87,18 @@ if [[ $REPLY =~ ^([yY][eE][sS]|[yY])$ ]]
 				echo "unhiding library"
 				chflags nohidden ~/Library/
 		fi
-		read -p "Generate SSH Key? "
+		read -p "Log in to GitHub (gh CLI + git credential helper)? "
 		if [[ $REPLY =~ ^([yY][eE][sS]|[yY])$ ]]
 			then
-				ssh-keygen
+				if ! command -v gh >/dev/null 2>&1
+					then
+						echo "installing gh"
+						brew install gh
+				fi
+				echo "logging in to GitHub"
+				gh auth login --hostname github.com --git-protocol https --web
+				echo "configuring git to use gh credentials"
+				gh auth setup-git
 		fi
 		read -p "Open App store? "
 		if [[ $REPLY =~ ^([yY][eE][sS]|[yY])$ ]]
